@@ -68,6 +68,15 @@
     .pwa-launch-anim {
       animation: pwaZoomIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    /* Strato 1: telefono fisso e centrato a destra, scorre solo la colonna sinistra */
+    @media (min-width: 1024px) {
+      .phone-col { position: sticky; top: var(--hdr, 64px); height: calc(100vh - var(--hdr, 64px)); margin-top: -1.5rem; align-self: start; display: flex; align-items: center; justify-content: center; }
+    }
+    @media (min-width: 1024px) and (max-height: 780px) { .phone-scale { transform: scale(.9); } }
+    @media (min-width: 1024px) and (max-height: 720px) { .phone-scale { transform: scale(.8); } }
+    @media (min-width: 1024px) and (max-height: 650px) { .phone-scale { transform: scale(.7); } }
+    @keyframes sentPop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .sent-pop { animation: sentPop .6s ease-out both; }
     .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
     #map { height: 430px; width: 100%; border-radius: 12px; z-index: 1; }
@@ -160,8 +169,8 @@
             </div>
 
             <ol class="text-xs text-slate-600 space-y-1.5 pt-1 list-decimal list-inside">
-              <li><strong>Step 0 (schermata Home):</strong> tocca l'icona <strong>STEP Roma</strong> nella schermata Home oppure simula la scansione di un QR Code.</li>
-              <li><strong>Step 1 (Transizione fluida):</strong> osserva l'apertura a schermo intero senza barra del browser e l'acquisizione immediata del GPS.</li>
+              <li><strong>Step 0 (Schermata Home):</strong> tocca l'icona <strong>STEP Roma</strong> nella schermata Home oppure simula la scansione di un QR Code.</li>
+              <li><strong>Step 1 (Transizione fluida):</strong> osserva l'apertura a schermo intero senza barra del browser.</li>
               <li><strong>Step 2 (Flusso segnalazione):</strong> inserisci i tuoi dati (<strong>Nome, Cognome, Cellulare</strong>), verifica il codice <strong>OTP</strong> e invia il ticket alla Centrale SOS.</li>
             </ol>
           </div>
@@ -188,22 +197,27 @@
                 <tr class="bg-slate-50">
                   <td class="p-2.5 font-bold text-slate-800">Frizione d'ingresso</td>
                   <td class="p-2.5 text-slate-600">Richiede download app nativa e registrazione completa.</td>
-                  <td class="p-2.5 font-semibold text-blue-900">PWA istantanea + QR Code urbano + verifica rapida OTP.</td>
+                  <td class="p-2.5 font-semibold text-blue-900">Apertura della sola PWA istantanea tramite scannerizzazione del QR Code urbano e verifica rapida tramite OTP.</td>
                 </tr>
                 <tr>
                   <td class="p-2.5 font-bold text-slate-800">Segnalazioni multiple</td>
                   <td class="p-2.5 text-slate-600">Genera notifiche duplicate sullo stesso soggetto.</td>
-                  <td class="p-2.5 font-semibold text-blue-900">Clustering spaziale in centrale (misurato dall'indice IDD).</td>
+                  <td class="p-2.5 font-semibold text-blue-900">Clustering spaziale (che accorpa le stesse segnalazioni) e filtro falsi positivi in centrale (IDD).
                 </tr>
                 <tr class="bg-slate-50">
                   <td class="p-2.5 font-bold text-slate-800">Privacy (GDPR)</td>
-                  <td class="p-2.5 text-slate-600">Visibilità aperta tra utenti della rete volontaristica.</td>
-                  <td class="p-2.5 font-semibold text-blue-900">RBAC rigoroso: mappa riservata solo ad enti accreditati.</td>
+                  <td class="p-2.5 text-slate-600">Visibilità aperta tra utenti della rete volontaristica senza minimizzazione.</td>
+                  <td class="p-2.5 font-semibold text-blue-900">Privacy by design (GDPR): zero foto riconoscibili, OTP mascherato, GPS dell'utente solo su richiesta  e mappatura dei ticket riservata solo ad enti accreditati (RBAC).</td>
                 </tr>
                 <tr>
+                  <td class="p-2.5 font-bold text-slate-800">Qualità del dato &amp; Falsi positivi</td>
+                  <td class="p-2.5 text-slate-600">Segnalazioni non verificate o già superate generano uscite a vuoto e dispersione.</td>
+                  <td class="p-2.5 font-semibold text-blue-900">Prevenzione a monte (OTP + GPS verificabile) e filtro in centrale per evitare colli di bottiglia.</td>
+                </tr>
+                <tr class="bg-slate-50">
                   <td class="p-2.5 font-bold text-slate-800">Governance & KPI</td>
                   <td class="p-2.5 text-slate-600">Rete spontanea senza metriche operative centralizzate.</td>
-                  <td class="p-2.5 font-semibold text-blue-900">Integrazione con Sala Operativa Sociale, CRI e Protezione Civile.</td>
+                  <td class="p-2.5 font-semibold text-blue-900">Integrazione con Sala Operativa Sociale (SOS) e unità mobili d'intervento: Croce Rossa Italiana (CRI), Protezione Civile e 118, Caritas Roma e Comunità di Sant'Egidio.</td>
                 </tr>
               </tbody>
             </table>
@@ -212,7 +226,8 @@
       </div>
 
       <!-- Right Column: Interactive iPhone Frame -->
-      <div class="lg:col-span-6 flex flex-col items-center lg:sticky lg:top-20 lg:self-start">
+      <div class="lg:col-span-6 phone-col">
+        <div class="phone-scale flex flex-col items-center">
         <div class="phone-frame">
 
           <!-- Dynamic Island / Notch -->
@@ -221,6 +236,26 @@
           </div>
 
           <!-- ==================== STEP 0: IPHONE HOME SCREEN ==================== -->
+          <!-- Avviso posizione bloccata: con la spunta l'utente consente l'accesso e l'avviso si chiude -->
+          <div id="locPermOverlay" class="hidden absolute inset-0 z-20 bg-slate-900/55 flex items-center justify-center px-5">
+            <div class="bg-white rounded-3xl shadow-2xl p-5 w-full text-center">
+              <div class="text-4xl leading-none">📍</div>
+              <p class="mt-3 font-extrabold text-slate-900 text-[14px] leading-tight">Posizione bloccata</p>
+              <p class="mt-2 text-[11px] text-slate-600 leading-snug">STEP Roma non può ancora accedere alla tua posizione, che serve per indicare alla Sala Operativa Sociale dove si trova la persona da aiutare.</p>
+              <label class="mt-4 flex items-center gap-2.5 text-left bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer select-none">
+                <input type="checkbox" id="locConsentTick" onchange="onLocConsentTick(this)" class="w-5 h-5 rounded text-[#1B365D] focus:ring-0 shrink-0" />
+                <span class="text-[11px] font-bold text-slate-700 leading-snug">Consento a STEP Roma di accedere alla mia posizione</span>
+              </label>
+              <button type="button" onclick="denyLocation()" class="mt-3 text-[11px] font-semibold text-slate-400 hover:text-slate-600">Scrivo l'indirizzo</button>
+            </div>
+          </div>
+
+          <!-- Avviso di segnalazione inviata (sul telefono dell'utente) -->
+          <div id="reportSentOverlay" onclick="hideReportSent()" class="hidden absolute inset-0 z-20 bg-white flex flex-col items-center justify-center text-center px-8 cursor-pointer">
+            <div id="reportSentEmoji" class="text-8xl leading-none">🙌</div>
+            <p class="mt-5 text-[11px] text-slate-400 leading-snug">La segnalazione è stata inviata alla Sala Operativa Sociale</p>
+          </div>
+
           <div id="phoneScreen0" class="w-full h-full ios-wallpaper flex flex-col justify-between pt-3 pb-4 px-5 select-none relative">
             <!-- iOS Status Bar -->
             <div class="flex items-center justify-between text-white text-[11px] font-semibold px-1">
@@ -233,7 +268,7 @@
               </div>
             </div>
 
-            <!-- iOS App Grid (6 rows x 4 cols matching your iPhone layout) -->
+            <!-- iOS App Grid -->
             <div class="grid grid-cols-4 gap-x-3.5 gap-y-4 mt-4">
               <!-- Row 1 -->
               <div class="flex flex-col items-center gap-1">
@@ -334,7 +369,7 @@
                 <span class="ios-label">Easyutv</span>
               </div>
 
-              <!-- STEP ROMA PWA ICON (Interactive, Apple-style next to Easyutv) -->
+              <!-- STEP ROMA PWA ICON -->
               <button onclick="launchPwaFromHome(false)" class="flex flex-col items-center gap-1 group focus:outline-none cursor-pointer relative" title="Tocca per avviare la PWA STEP Roma">
                 <div class="w-14 h-14 ios-squircle bg-[#03036B] flex items-center justify-center relative icon-pulse group-hover:scale-105 transition-transform">
                   <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMjAuNSAyOCA0MDAgNDAwIj4KPHJlY3QgeD0iLTQ0LjIiIHk9Ii00Ny44IiB3aWR0aD0iNTMwLjQiIGhlaWdodD0iNTczLjYiIGZpbGw9InJnYigxLjE3NjQ1MyUsIDEuMTc2NDUzJSwgNDEuOTYwMTQ0JSkiIGZpbGwtb3BhY2l0eT0iMSIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIiBzdHJva2Utd2lkdGg9IjE3IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlPSJyZ2IoMTAwJSwgMTAwJSwgMTAwJSkiIHN0cm9rZS1vcGFjaXR5PSIxIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIGQ9Ik0gNzkuNjc1NzgxIDE5OS4yMDcwMzEgTCAyMDkuNDQ5MjE5IDk2LjcxODc1IEMgMjE4Ljg2NzE4OCA4OS4yODEyNSAyMzIuMTkxNDA2IDg5LjM4MjgxMiAyNDEuNDk2MDk0IDk2Ljk2ODc1IEwgMzYyLjkyOTY4OCAxOTUuOTY0ODQ0IEMgMzY5LjgzOTg0NCAyMDEuNjAxNTYyIDM3My4xOTUzMTIgMjEwLjUxMTcxOSAzNzEuNzE0ODQ0IDIxOS4zMDA3ODEgQyAzNzAuNjcxODc1IDIyNS41MDM5MDYgMzYzLjIyMjY1NiAyMjguMTQwNjI1IDM1OC41MDc4MTIgMjIzLjk4MDQ2OSBMIDI0Mi4zMDQ2ODggMTIxLjQ0MTQwNiBDIDIzMi43MTQ4NDQgMTEyLjk3NjU2MiAyMTguMzUxNTYyIDExMi44OTA2MjUgMjA4LjY2MDE1NiAxMjEuMjM0Mzc1IEwgODUuMzY3MTg4IDIyNy4zNzUgQyA3OS41MzUxNTYgMjMyLjM5ODQzOCA3MC40NzI2NTYgMjI4LjU4MjAzMSA2OS45OTIxODggMjIwLjg5ODQzOCBDIDY5LjQ2ODc1IDIxMi41MTU2MjUgNzMuMDg1OTM4IDIwNC40MTAxNTYgNzkuNjc1NzgxIDE5OS4yMDcwMzEgWiBNIDc5LjY3NTc4MSAxOTkuMjA3MDMxICIvPgo8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigxMDAlLCA4MS45NTk1MzQlLCA1LjA5Nzk2MSUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjIxLjE0ODQzOCAxNzkuNjk1MzEyIEwgMjI0LjIwNzAzMSAxNzkuNzAzMTI1IEMgMjMzLjg5NDUzMSAxNzkuNzM0Mzc1IDI0MS41MzUxNTYgMTg3Ljk0OTIxOSAyNDAuODYzMjgxIDE5Ny42MTMyODEgTCAyMzQuMjgxMjUgMjkyLjQyOTY4OCBDIDIzMy44MjQyMTkgMjk5LjAwNzgxMiAyMjguMzQ3NjU2IDMwNC4xMDkzNzUgMjIxLjc1MzkwNiAzMDQuMTAxNTYyIEMgMjE1LjE4MzU5NCAzMDQuMDkzNzUgMjA5Ljc2NTYyNSAyOTguOTUzMTI1IDIwOS40MTc5NjkgMjkyLjM5MDYyNSBMIDIwNC4zNzEwOTQgMTk3LjMzMjAzMSBDIDIwMy44NTkzNzUgMTg3LjcyNjU2MiAyMTEuNTI3MzQ0IDE3OS42NjQwNjIgMjIxLjE0ODQzOCAxNzkuNjk1MzEyIFogTSAyMjEuMTQ4NDM4IDE3OS42OTUzMTIgIi8+CjxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDgxLjk1OTUzNCUsIDUuMDk3OTYxJSkiIGZpbGwtb3BhY2l0eT0iMSIgZD0iTSAxOTUuOTY4NzUgMzQ4LjExMzI4MSBDIDE5NS45Njg3NSAzMzQuNDE3OTY5IDIwNy40ODgyODEgMzIzLjMxNjQwNiAyMjEuNjk1MzEyIDMyMy4zMTY0MDYgQyAyMzUuOTA2MjUgMzIzLjMxNjQwNiAyNDcuNDIxODc1IDMzNC40MTc5NjkgMjQ3LjQyMTg3NSAzNDguMTEzMjgxIEMgMjQ3LjQyMTg3NSAzNjEuODA4NTk0IDIzNS45MDYyNSAzNzIuOTEwMTU2IDIyMS42OTUzMTIgMzcyLjkxMDE1NiBDIDIwNy40ODgyODEgMzcyLjkxMDE1NiAxOTUuOTY4NzUgMzYxLjgwODU5NCAxOTUuOTY4NzUgMzQ4LjExMzI4MSBaIE0gMTk1Ljk2ODc1IDM0OC4xMTMyODEgIi8+Cjwvc3ZnPgo=" alt="STEP Roma" class="w-full h-full object-cover" style="border-radius:inherit" draggable="false" />
@@ -345,7 +380,6 @@
                 <span class="ios-label">STEP Roma</span>
               </button>
 
-              <!-- Empty slot 4 -->
               <div></div>
             </div>
 
@@ -380,7 +414,7 @@
             <p id="splashCaption" class="text-[11px] text-blue-200 mt-3 font-medium">Acquisizione geolocalizzazione GPS...</p>
           </div>
 
-          <!-- ==================== STEP 2: CITIZEN REPORTING FORM WITH OTP ==================== -->
+          <!-- ==================== STEP 2: CITIZEN REPORTING FORM WITH OTP & PRIVACY ==================== -->
           <div id="phoneScreen2" class="hidden w-full h-full bg-slate-50 flex flex-col overflow-y-auto no-scrollbar pwa-launch-anim">
             <!-- PWA Standalone Header -->
             <div class="bg-[#1B365D] text-white px-4 pt-9 pb-3 flex items-center justify-between sticky top-0 z-10 shadow">
@@ -393,7 +427,7 @@
 
             <form id="reportForm" onsubmit="submitCitizenReport(event)" class="p-4 space-y-3.5 text-xs flex-1">
               <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-[11px] text-blue-900">
-                <strong>Segnalazione umanitaria:</strong> i dati sono trasmessi esclusivamente alla Sala Operativa Sociale. Vietate foto riconoscibili (GDPR).
+                <strong>Segnalazione umanitaria (GDPR):</strong> dati trasmessi solo alla Sala Operativa Sociale. Verifica OTP anti-spam e zero foto riconoscibili, visibilità riservata solo agli enti accreditati (RBAC).
               </div>
 
               <!-- CARD 1: Chi sei -->
@@ -402,7 +436,7 @@
                   <div class="w-8 h-8 rounded-xl bg-blue-100 flex items-center justify-center text-base">👤</div>
                   <div>
                     <p class="font-extrabold text-slate-900 text-[13px] leading-tight">Chi sei</p>
-                    <p class="text-[10px] text-slate-500">Serve solo a verificare la segnalazione</p>
+                    <p class="text-[10px] text-slate-500">Verifica anti-abuso con mascheramento GDPR</p>
                   </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -433,7 +467,7 @@
                   </div>
                 </div>
                 <div id="otpVerifiedBadge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
-                  ✓ Numero verificato, grazie!
+                  ✓ Numero verificato!
                 </div>
               </div>
 
@@ -450,11 +484,12 @@
                   <p class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Sei qui</p>
                   <p id="locLabel" class="font-extrabold text-slate-900 text-[13px] leading-snug">Via Marsala 29 (Stazione Termini - Mun. I)</p>
                 </div>
-                <input type="text" id="citLocation" required value="Via Marsala 29 (Stazione Termini - Mun. I)" oninput="updateLocationLabel()" placeholder="Inserisci o modifica indirizzo..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-400 focus:outline-none font-medium text-slate-700" />
-                <p class="text-[10px] text-slate-400 px-1">Non è il posto giusto? Modificalo direttamente qui sopra.</p>
+                <input type="text" id="citLocation" required value="Via Marsala 29 (Stazione Termini - Mun. I)" oninput="onLocationTyped()" placeholder="Inserisci o modifica indirizzo..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-400 focus:outline-none font-medium text-slate-700" />
+                <button type="button" id="gpsBtn" onclick="detectLocation()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">📍 Rileva la mia posizione (GPS)</button>
+                <p id="locStatus" class="text-[10px] text-slate-500 px-1 leading-snug">Posizione dimostrativa: Stazione Termini. Tocca «Rileva la mia posizione» oppure scrivi un indirizzo.</p>
               </div>
 
-              <!-- CARD 3: Bisogni percepiti (selezione multipla in elenco) -->
+              <!-- CARD 3: Bisogni percepiti -->
               <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
                 <div class="flex items-center gap-2.5">
                   <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-base">🧡</div>
@@ -510,7 +545,6 @@
               <button type="submit" class="w-full py-3 rounded-2xl bg-[#1B365D] hover:bg-blue-900 text-white font-extrabold text-[13px] shadow-md transition">
                 Invia la segnalazione
               </button>
-              <p class="text-[10px] text-slate-400 text-center pb-2">I dati arrivano solo alla Sala Operativa Sociale (GDPR).</p>
             </form>
           </div>
 
@@ -518,6 +552,7 @@
         <p class="text-[11px] text-slate-500 mt-2.5 text-center">
           Tocca l'icona <strong>STEP Roma</strong> nella schermata Home iOS per avviare la PWA
         </p>
+        </div>
       </div>
     </section>
 
@@ -532,20 +567,24 @@
           Obiettivo del Triage: dal dato grezzo all'intervento mirato
         </h2>
         <p class="text-sm text-slate-600 leading-relaxed mb-4">
-          La centrale operativa funge da filtro intelligente tra i cittadini e le unità sul campo, trasformando segnalazioni multiple in interventi validati, proporzionati e tutelati sotto il profilo etico e GDPR.
+          La centrale operativa funge da filtro intelligente tra i cittadini e le unità sul campo, trasformando segnalazioni multiple in interventi validati, prevenendo i colli di bottiglia generati da duplicati o falsi positivi e tutelando i dati personali secondo il GDPR.
         </p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-            <p class="font-extrabold text-[#1B365D] mb-1">1. Clustering Spaziale</p>
-            <p class="text-slate-600">Accorpa segnalazioni ravvicinate sullo stesso soggetto in un unico ticket (Indice IDD).</p>
+            <p class="font-extrabold text-[#1B365D] mb-1">1. Clustering &amp; Filtro Falsi Positivi</p>
+            <p class="text-slate-600">Accorpa duplicati e intercetta falsi positivi (soggetto già assistito o non più presente) prima dell'invio delle squadre, evitando colli di bottiglia.</p>
           </div>
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
             <p class="font-extrabold text-[#1B365D] mb-1">2. Tutela Anti-Abuso</p>
-            <p class="text-slate-600">Scarta segnalazioni improprie o punitive non finalizzate al supporto umanitario.</p>
+            <p class="text-slate-600">Scarta segnalazioni improprie o punitive non finalizzate al supporto umanitario, tutelando la dignità delle persone.</p>
           </div>
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
             <p class="font-extrabold text-[#1B365D] mb-1">3. Routing per Competenza</p>
-            <p class="text-slate-600">Smista i ticket tra Terzo Settore (bisogni ordinari) e CRI / 118 / PC (emergenze).</p>
+            <p class="text-slate-600">Smista i ticket tra Terzo Settore (bisogni ordinari) e CRI / 118 / PC (emergenze e allerte meteo).</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <p class="font-extrabold text-[#1B365D] mb-1">4. Privacy &amp; Minimizzazione (GDPR)</p>
+            <p class="text-slate-600">Recapiti telefonici mascherati, zero foto riconoscibili, pseudonimizzazione e visibilità geolocalizzata solo agli enti RBAC.</p>
           </div>
         </div>
       </div>
@@ -557,8 +596,14 @@
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-lg font-extrabold text-slate-900">Coda segnalazioni in ingresso</h3>
               <span id="coldAlertBadge" class="hidden text-[10px] font-extrabold uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-300 px-2.5 py-0.5 rounded-full">❄️ Piano Freddo Attivo (&lt; 3°C)</span>
+              <span class="text-[10px] font-extrabold bg-purple-100 text-purple-900 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                🛡️ Falsi positivi intercettati in triage: <span id="triageFpCounter">1</span>
+              </span>
             </div>
-            <div class="flex items-center gap-1.5 mt-2" id="triageFilterGroup">
+            <p class="text-xs text-slate-500 mt-1">
+              Validazione mediante controllo incrociato con interventi recenti, verifica con i presidi fissi di zona e richiamo rapido OTP.
+            </p>
+            <div class="flex items-center gap-1.5 mt-2.5" id="triageFilterGroup">
               <button onclick="setTriageFilter('all')" id="tFilterAll" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#1B365D] text-white transition">Tutte</button>
               <button onclick="setTriageFilter('pending')" id="tFilterPending" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Da validare</button>
               <button onclick="setTriageFilter('assigned')" id="tFilterAssigned" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Assegnate</button>
@@ -569,7 +614,10 @@
               ❄️ Allerta Piano Freddo: OFF
             </button>
             <button onclick="addPhoneHotlineReport()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs transition" title="Simula una segnalazione arrivata dal Numero Verde gratuito per inclusione digitale">
-              ☎️ + Chiamata Numero Verde
+              ☎️ Chiamata Numero Verde
+            </button>
+            <button onclick="addFalsePositiveReport()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 font-bold text-xs transition" title="Simula un falso positivo o segnalazione già presa in carico per testare il filtro anti-collo di bottiglia">
+              🧪 Simula Falso Positivo
             </button>
             <button onclick="runDeduplication()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition">
               ⚡ Esegui Clustering Spaziale (Deduplica)
@@ -583,8 +631,14 @@
 
     <!-- ==================== TAB 3: UNITÀ MOBILI & KPI ==================== -->
     <section id="view3" class="hidden space-y-6">
-      <!-- 6 KPI live, calcolati da timestamp e stati dei ticket -->
-      <p class="text-[11px] text-slate-500">ℹ️ Tempi simulati per la demo: 1 secondo reale = 1 minuto. Passa il mouse su un indicatore per vedere la formula.</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500">ℹ️ Tempi simulati per la demo: 1 secondo reale = 1 minuto. Passa il mouse su un indicatore per vedere la formula.</p>
+        <span id="unitShieldBadge" class="text-[11px] font-bold text-purple-900 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full">
+          🛡️ Filtro Triage Anti-Collo di Bottiglia: 1 falso positivo intercettato in centrale (0 uscite a vuoto)
+        </span>
+      </div>
+
+      <!-- 6 KPI live -->
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div title="Media di (T chiusura sul campo − T segnalazione) sui ticket chiusi con contatto (presa in carico, beni, rifiuto)" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold text-slate-500 uppercase">Tempo Medio Risposta (TMR)</p>
@@ -599,12 +653,12 @@
         <div title="[1 − (ticket unici / segnalazioni grezze ricevute)] × 100" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold text-slate-500 uppercase">Indice Deduplicazione (IDD)</p>
           <p id="kpiIdd" class="text-2xl font-black text-[#1B365D] mt-1">—</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Segnalazioni ridondanti accorpate</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Segnalazioni ridondanti/false filtrate</p>
         </div>
         <div title="(interventi validati a più di 2 km dall'hub di presidio più vicino / interventi totali) × 100" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold text-slate-500 uppercase">Copertura Extra-Hub (ICE)</p>
           <p id="kpiIce" class="text-2xl font-black text-[#1B365D] mt-1">—</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Interventi oltre 2 km dagli hub di presidio</p>
+          <p id="kpiIceSub" class="text-[11px] text-slate-500 mt-0.5">Interventi oltre 2 km dagli hub di presidio</p>
         </div>
         <div title="(ticket chiusi con rifiuto dell'assistenza / ticket chiusi) × 100" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-[11px] font-bold text-slate-500 uppercase">Tasso di Rifiuto (TRF)</p>
@@ -621,8 +675,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-extrabold text-slate-900 text-sm">Mappa Operativa Roma — Unità CRI / Protezione Civile</h3>
-            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">Accesso riservato Strato 3</span>
+            <h3 class="font-extrabold text-slate-900 text-sm">Mappa Operativa Roma</h3>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">Accesso riservato Strato 3 (RBAC)</span>
           </div>
           <label id="pendingToggleWrap" class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 mb-2 cursor-pointer">
             <input type="checkbox" id="pendingToggle" checked onchange="showPendingOnMap=this.checked; initOrUpdateMap()" />
@@ -646,6 +700,7 @@
           </div>
         </div>
       </div>
+
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-extrabold text-slate-900 text-sm">Interventi per distanza dagli hub di presidio</h3>
@@ -666,7 +721,8 @@
   <script>
     let otpCode = "4829";
     let otpVerified = false;
-    let rawReportsCount = 6;
+    let rawReportsCount = 7;
+    let falsePositivesIntercepted = 1;
     let mapInstance = null;
     let markersLayer = null;
     let toastTimer = null;
@@ -676,40 +732,44 @@
     let currentRole = 'demo';
     let showPendingOnMap = true;
 
-    // Orologio di simulazione: 1 secondo reale = 1 minuto simulato
     const SIM_START = Date.now(), SIM_SPEED = 60;
     function simNow() { return SIM_START + (Date.now() - SIM_START) * SIM_SPEED; }
 
-    const BASE = { lat: 41.8947, lng: 12.4839 }; // base operativa simulata (centro città)
+    const BASE = { lat: 41.8947, lng: 12.4839 };
     const URG_RANK = { Alta: 0, Media: 1, Bassa: 2 };
     const URG_COLOR = { Alta: '#dc2626', Media: '#f59e0b', Bassa: '#10b981' };
     const GOOD_OUTCOMES = ['closed_helped', 'closed_goods'];
     const CLOSED_STATES = ['closed_helped', 'closed_goods', 'closed_refused', 'closed_absent'];
     const OUTCOME_LABEL = {
-      closed_helped: 'Presa in carico', closed_goods: 'Beni forniti',
-      closed_refused: 'Rifiuto assistenza', closed_absent: 'Persona non più presente'
+      closed_helped: 'Presa in carico',
+      closed_goods: 'Beni forniti',
+      closed_refused: 'Rifiuto assistenza',
+      closed_absent: 'Persona non più presente'
     };
     const isClosed = r => CLOSED_STATES.includes(r.status);
-    // Hub di presidio: punti dove i servizi operano già con rotte fisse (elenco simulato)
+
     const HUB_RADIUS_KM = 2;
     const HUBS = [
       { name: 'Stazione Termini', lat: 41.9009, lng: 12.5016 },
       { name: 'Stazione Tiburtina', lat: 41.9105, lng: 12.5305 },
       { name: 'San Pietro', lat: 41.9022, lng: 12.4539 }
     ];
+
     function hav(lat1, lng1, lat2, lng2) {
       const R = 6371, t = x => x * Math.PI / 180;
       const dLa = t(lat2 - lat1), dLo = t(lng2 - lng1);
       const a = Math.sin(dLa / 2) ** 2 + Math.cos(t(lat1)) * Math.cos(t(lat2)) * Math.sin(dLo / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(a));
     }
+
     function hubInfo(r) {
       return HUBS.map(h => ({ name: h.name, km: hav(r.lat, r.lng, h.lat, h.lng) })).sort((x, y) => x.km - y.km)[0];
     }
+
     const isExtraHub = r => hubInfo(r).km > HUB_RADIUS_KM;
     function minutes(ms) { return Math.round(ms / 60000); }
     function distKm(r) { return hav(BASE.lat, BASE.lng, r.lat, r.lng); }
-    // Ordine: da validare → in corso → chiusi; poi urgenza; poi vicinanza (in corso) o attesa (da validare)
+
     function sortTickets(list) {
       const rank = r => r.status === 'pending' ? 0 : r.status === 'assigned' ? 1 : 2;
       return [...list].sort((a, b) => {
@@ -728,7 +788,7 @@
       document.getElementById("toastIcon").textContent = icon;
       banner.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add("hidden"), 4200);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 4500);
     }
 
     function hideToast() {
@@ -738,7 +798,8 @@
     let reports = [
       {
         id: "TK-101",
-        citizen: "Giulia B. (OTP)",
+        citizen: "Giulia B. (OTP • +39 338 ••• ••14)",
+        channel: "App PWA",
         location: "Via Marsala 29 (Stazione Termini - Mun. I)",
         lat: 41.9015, lng: 12.5018,
         zone: "Centro",
@@ -746,11 +807,13 @@
         urgency: "Alta",
         status: "pending",
         duplicates: 2,
+        isFalsePositiveCandidate: false,
         unit: "Unità Strada CRI Roma"
       },
       {
         id: "TK-102",
-        citizen: "Luca M. (OTP)",
+        citizen: "Luca M. (OTP • +39 347 ••• ••82)",
+        channel: "App PWA",
         location: "Via Tuscolana 855 (Cinecittà - Mun. VII)",
         lat: 41.8551, lng: 12.5684,
         zone: "Periferia",
@@ -758,11 +821,13 @@
         urgency: "Media",
         status: "pending",
         duplicates: 1,
+        isFalsePositiveCandidate: false,
         unit: "Comunità di Sant'Egidio"
       },
       {
         id: "TK-103",
-        citizen: "Elena R. (OTP)",
+        citizen: "Elena R. (OTP • +39 320 ••• ••59)",
+        channel: "App PWA",
         location: "Via Casilina 1012 (Tor Bella Monaca - Mun. VI)",
         lat: 41.8692, lng: 12.6012,
         zone: "Periferia",
@@ -770,11 +835,13 @@
         urgency: "Alta",
         status: "assigned",
         duplicates: 1,
+        isFalsePositiveCandidate: false,
         unit: "Protezione Civile + 118"
       },
       {
         id: "TK-104",
-        citizen: "Davide P. (OTP)",
+        citizen: "Davide P. (OTP • +39 333 ••• ••91)",
+        channel: "App PWA",
         location: "Piazzale Stazione Tiburtina (Mun. II)",
         lat: 41.9102, lng: 12.5305,
         zone: "Centro",
@@ -782,11 +849,13 @@
         urgency: "Media",
         status: "assigned",
         duplicates: 1,
+        isFalsePositiveCandidate: false,
         unit: "Sala Operativa Sociale"
       },
       {
         id: "TK-105",
-        citizen: "Sara T. (OTP)",
+        citizen: "Sara T. (OTP • +39 349 ••• ••03)",
+        channel: "App PWA",
         location: "Viale Marconi 140 (Mun. XI)",
         lat: 41.8628, lng: 12.4735,
         zone: "Periferia",
@@ -794,22 +863,30 @@
         urgency: "Media",
         status: "closed_helped",
         duplicates: 1,
+        isFalsePositiveCandidate: false,
         unit: "Unità Strada CRI Roma"
       }
     ];
 
-    // Timestamp dei ticket di esempio (tempi simulati)
     (function seedTimes() {
       const t = simNow(), m = x => t - x * 60000;
       const T = {
-        'TK-101': { c: m(35) }, 'TK-102': { c: m(20) },
-        'TK-103': { c: m(95), a: m(80) }, 'TK-104': { c: m(60), a: m(48) },
+        'TK-101': { c: m(35) },
+        'TK-102': { c: m(20) },
+        'TK-103': { c: m(95), a: m(80) },
+        'TK-104': { c: m(60), a: m(48) },
         'TK-105': { c: m(160), a: m(140), x: m(112) }
       };
-      reports.forEach(r => { const q = T[r.id]; if (q) { r.tCreated = q.c; r.tAssigned = q.a || null; r.tClosed = q.x || null; } });
+      reports.forEach(r => {
+        const q = T[r.id];
+        if (q) {
+          r.tCreated = q.c;
+          r.tAssigned = q.a || null;
+          r.tClosed = q.x || null;
+        }
+      });
     })();
 
-    // Phone Guided Walkthrough Steps
     function setPhoneStep(step) {
       document.getElementById('phoneScreen0').classList.toggle('hidden', step !== 0);
       document.getElementById('phoneScreen1').classList.toggle('hidden', step !== 1);
@@ -836,7 +913,6 @@
       setTimeout(() => { setPhoneStep(2); }, 1100);
     }
 
-    // Step 2 UI helpers (card amichevoli)
     function toggleNeed(btn) {
       btn.classList.toggle('active');
       const activeBtns = Array.from(document.querySelectorAll('.need-chip.active'));
@@ -847,15 +923,137 @@
       }
       document.getElementById('citNeed').value = activeBtns.map(b => b.dataset.value).join(' + ');
     }
+
     function selectUrgency(btn) {
       document.querySelectorAll('.urg-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('citUrgency').value = btn.dataset.value;
     }
+
+    // ===== Geolocalizzazione precisa: GPS del dispositivo + geocodifica OpenStreetMap (Nominatim) =====
+    const DEFAULT_LOC = { lat: 41.9015, lng: 12.5018, acc: null, src: 'default' };
+    let citCoords = { ...DEFAULT_LOC };
+    let geoTimer = null;
+    const ROMA_VIEWBOX = '12.35,41.99,12.65,41.79'; // sinistra, alto, destra, basso
+
+    function setLocStatus(msg, tone = 'info') {
+      const el = document.getElementById('locStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = tone === 'badge'
+        ? 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl'
+        : 'text-[10px] px-1 leading-snug ' + ({ ok: 'text-emerald-700 font-semibold', warn: 'text-amber-700', info: 'text-slate-500' }[tone] || 'text-slate-500');
+    }
+
+    async function reverseGeocode(lat, lng) {
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=it&lat=${lat}&lon=${lng}`);
+        if (!r.ok) return null;
+        const d = await r.json();
+        const a = d.address || {};
+        const via = a.road || a.pedestrian || a.footway || a.square || '';
+        if (!via) return d.display_name ? d.display_name.split(',').slice(0, 2).join(',').trim() : null;
+        const zona = a.suburb || a.neighbourhood || a.city_district || a.city || a.town || '';
+        return `${via}${a.house_number ? ' ' + a.house_number : ''}${zona ? ', ' + zona : ''}`;
+      } catch (err) { return null; }
+    }
+
+    async function geocodeAddress(text) {
+      try {
+        let q = text.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!q) return null;
+        if (!/roma/i.test(q)) q += ', Roma';
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=it&accept-language=it&viewbox=${ROMA_VIEWBOX}&bounded=1&q=${encodeURIComponent(q)}`);
+        if (!r.ok) return null;
+        const d = await r.json();
+        if (!d.length) return null;
+        return { lat: parseFloat(d[0].lat), lng: parseFloat(d[0].lon), label: (d[0].display_name || '').split(',').slice(0, 2).join(',').trim() };
+      } catch (err) { return null; }
+    }
+
+    // ===== Consenso alla posizione (mock-up): la spunta dà il consenso e chiude l'avviso =====
+    let locConsent = false;
+    function showLocPerm() {
+      const t = document.getElementById('locConsentTick');
+      if (t) t.checked = false;
+      document.getElementById('locPermOverlay').classList.remove('hidden');
+    }
+    function hideLocPerm() { document.getElementById('locPermOverlay').classList.add('hidden'); }
+    function onLocConsentTick(cb) {
+      if (!cb.checked) return;
+      locConsent = true;
+      setTimeout(() => { hideLocPerm(); runGeolocation(); }, 350); // il tempo di vedere la spunta
+    }
+    function denyLocation() {
+      hideLocPerm();
+      setLocStatus("Nessun problema: scrivi l'indirizzo nel campo qui sopra.", 'info');
+      const inp = document.getElementById('citLocation');
+      if (inp && inp.focus) inp.focus();
+    }
+    function detectLocation() {
+      if (locConsent) return runGeolocation();
+      showLocPerm();
+      return Promise.resolve(false);
+    }
+
+    // Se il browser non fornisce la posizione, il mock-up usa una posizione dimostrativa (Termini)
+    function useDemoLocation() {
+      clearTimeout(geoTimer);
+      citCoords = { ...DEFAULT_LOC, src: 'demo' };
+      document.getElementById('citLocation').value = "Via Marsala 29 (Stazione Termini - Mun. I)";
+      updateLocationLabel();
+      setLocStatus('✓ Posizione rilevata!', 'badge');
+      return true;
+    }
+
+    function runGeolocation() {
+      const btn = document.getElementById('gpsBtn');
+      if (btn) btn.disabled = true;
+      setLocStatus('Sto rilevando la tua posizione…', 'info');
+      return new Promise(resolve => {
+        const fallback = () => { if (btn) btn.disabled = false; resolve(useDemoLocation()); };
+        if (!navigator.geolocation) { fallback(); return; }
+        navigator.geolocation.getCurrentPosition(async pos => {
+          clearTimeout(geoTimer);
+          const { latitude, longitude, accuracy } = pos.coords;
+          citCoords = { lat: latitude, lng: longitude, acc: Math.round(accuracy), src: 'gps' };
+          const addr = await reverseGeocode(latitude, longitude);
+          document.getElementById('citLocation').value = addr || `Posizione GPS (${latitude.toFixed(5)}, ${longitude.toFixed(5)})`;
+          updateLocationLabel();
+          setLocStatus('✓ Posizione rilevata!', 'badge');
+          if (btn) btn.disabled = false;
+          resolve(true);
+        }, fallback, { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 });
+      });
+    }
+
+    function onLocationTyped() {
+      updateLocationLabel();
+      citCoords = { ...citCoords, src: 'stale' };
+      setLocStatus("Cerco l'indirizzo sulla mappa…", 'info');
+      clearTimeout(geoTimer);
+      geoTimer = setTimeout(resolveTypedAddress, 900);
+    }
+
+    async function resolveTypedAddress() {
+      const text = document.getElementById('citLocation').value.trim();
+      if (!text) { citCoords = { ...DEFAULT_LOC, src: 'notfound' }; return; }
+      const found = await geocodeAddress(text);
+      if (document.getElementById('citLocation').value.trim() !== text) return; // l'utente ha continuato a scrivere
+      if (found) {
+        citCoords = { lat: found.lat, lng: found.lng, acc: null, src: 'search' };
+        setLocStatus('✓ Indirizzo trovato sulla mappa: ' + found.label, 'ok');
+      } else {
+        citCoords = { ...citCoords, src: 'notfound' };
+        setLocStatus('Indirizzo non trovato: verrà usata una posizione approssimata. Aggiungi il numero civico o usa il GPS.', 'warn');
+      }
+    }
+
     function updateLocationLabel() {
       const val = document.getElementById('citLocation').value.trim();
       document.getElementById('locLabel').textContent = val || "Indirizzo non specificato";
     }
+
     function resetReportUi() {
       document.querySelectorAll('.need-chip').forEach((b, idx) => {
         if (idx === 0) b.classList.add('active');
@@ -865,9 +1063,11 @@
       selectUrgency(document.querySelector('.urg-btn[data-value="Media"]'));
       document.getElementById('citLocation').value = "Via Marsala 29 (Stazione Termini - Mun. I)";
       updateLocationLabel();
+      clearTimeout(geoTimer);
+      citCoords = { ...DEFAULT_LOC };
+      setLocStatus('Posizione dimostrativa: Stazione Termini. Tocca «Rileva la mia posizione» oppure scrivi un indirizzo.', 'info');
     }
 
-    // OTP Simulation
     function sendSimulatedOtp() {
       const phone = document.getElementById('citPhone').value.trim();
       if (!phone) {
@@ -896,21 +1096,29 @@
       }
     }
 
-    // Submit Citizen Report
-    function submitCitizenReport(e) {
+    async function submitCitizenReport(e) {
       e.preventDefault();
       if (!otpVerified) {
         showToast("Completa prima la verifica rapida tramite codice OTP.", "⚠️");
         return;
       }
+      if (citCoords.src === 'stale') { clearTimeout(geoTimer); await resolveTypedAddress(); }
       const nome = document.getElementById('citNome').value.trim();
       const cognome = document.getElementById('citCognome').value.trim();
+      const rawPhone = document.getElementById('citPhone').value.trim();
+      const pseudoMode = document.getElementById('citPseudoMode') ? document.getElementById('citPseudoMode').checked : true;
+      const maskedDigits = rawPhone.replace(/\D/g, '').slice(-2) || "00";
+      const maskedPhone = `+39 3•• ••• ••${maskedDigits}`;
+      const pseudoId = "USR-" + Math.floor(100 + Math.random() * 900);
+      const citizenLabel = pseudoMode
+        ? `${pseudoId} (OTP • ${maskedPhone})`
+        : `${nome} ${cognome.charAt(0)}. (OTP • ${maskedPhone})`;
+
       const locationText = document.getElementById('citLocation').value.trim() || "Via Marsala 29 (Stazione Termini - Mun. I)";
       const need = document.getElementById('citNeed').value;
       const urgency = document.getElementById('citUrgency').value;
       const notes = document.getElementById('citNotes').value.trim();
 
-      // Infer approximate Rome coordinates & zone from typed address
       const lowerLoc = locationText.toLowerCase();
       let lat = 41.9015, lng = 12.5018, zone = "Centro";
       if (lowerLoc.includes("tiburtina")) { lat = 41.9102; lng = 12.5305; zone = "Centro"; }
@@ -923,12 +1131,19 @@
         zone = "Periferia";
       }
 
+      // Coordinate reali (GPS o indirizzo trovato) al posto di quelle approssimate dal testo
+      if (citCoords.src === 'gps' || citCoords.src === 'search') {
+        lat = citCoords.lat; lng = citCoords.lng;
+        zone = hubInfo({ lat, lng }).km > HUB_RADIUS_KM ? "Periferia" : "Centro";
+      }
+
       const newId = "TK-" + (ticketSeq++);
       rawReportsCount++;
 
       const newReport = {
         id: newId,
-        citizen: `${nome} ${cognome.charAt(0)}. (OTP)`,
+        citizen: citizenLabel,
+        channel: "App PWA",
         location: locationText,
         lat: lat,
         lng: lng,
@@ -937,43 +1152,45 @@
         urgency: urgency,
         notes: notes,
         status: "pending",
-        tCreated: simNow(), tAssigned: null, tClosed: null,
+        tCreated: simNow(),
+        tAssigned: null,
+        tClosed: null,
         duplicates: 1,
+        isFalsePositiveCandidate: false,
         unit: urgency === "Alta" ? "Protezione Civile + CRI" : "Unità Strada CRI Roma"
       };
 
       reports.unshift(newReport);
 
-      // Update citizen private feedback history if present
-      const hist = document.getElementById('citizenHistoryList');
-      if (hist) {
-        const item = document.createElement('div');
-        item.id = "hist-" + newId;
-        item.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between";
-        item.innerHTML = `
-          <div>
-            <p class="font-bold text-slate-800">${newReport.location}</p>
-            <p class="text-slate-600">Bisogno: ${newReport.need} • Adesso (${newId})</p>
-          </div>
-          <span id="statusBadge-${newId}" class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-bold text-[10px]">In Triage SOS</span>
-        `;
-        hist.prepend(item);
-      }
-
-      // Reset form for next test
       document.getElementById('reportForm').reset();
       resetReportUi();
       otpVerified = false;
       document.getElementById('otpVerifiedBadge').classList.add('hidden');
 
       renderAll();
-      showToast(`Segnalazione ${newId} trasmessa alla Centrale SOS (Strato 2)!`, "🚀");
+      showToast(`Segnalazione ${newId} trasmessa alla Centrale SOS con dati pseudonimizzati (GDPR)!`, "🚀");
+      showReportSent();
       if (document.getElementById('rbacSelector').value === 'demo') {
-        switchTab(2);
+        setTimeout(() => switchTab(2), 2600);
       }
     }
 
-    // Layer 2: Cold Weather Alert, Hotline Channel, Deduplication & Validation
+    let reportSentTimer = null;
+    function showReportSent() {
+      const ov = document.getElementById('reportSentOverlay');
+      const em = document.getElementById('reportSentEmoji');
+      ov.classList.remove('hidden');
+      em.classList.remove('sent-pop');
+      void em.offsetWidth; // riavvia l'animazione
+      em.classList.add('sent-pop');
+      clearTimeout(reportSentTimer);
+      reportSentTimer = setTimeout(hideReportSent, 2600);
+    }
+    function hideReportSent() {
+      clearTimeout(reportSentTimer);
+      document.getElementById('reportSentOverlay').classList.add('hidden');
+    }
+
     function toggleColdWeatherAlert() {
       coldAlertActive = !coldAlertActive;
       const btn = document.getElementById("coldAlertBtn");
@@ -1018,12 +1235,66 @@
         urgency: coldAlertActive ? "Alta" : "Media",
         notes: pick.notes,
         status: "pending",
-        tCreated: simNow(), tAssigned: null, tClosed: null,
+        tCreated: simNow(),
+        tAssigned: null,
+        tClosed: null,
         duplicates: 1,
+        isFalsePositiveCandidate: false,
         unit: coldAlertActive ? "Protezione Civile + CRI" : "Unità Strada CRI Roma"
       });
       renderAll();
       showToast(`Chiamata Numero Verde registrata come ${newId} nel flusso unificato.`, "☎️");
+    }
+
+    function addFalsePositiveReport() {
+      const fpSamples = [
+        {
+          location: "Via Marsala 29 (Stazione Termini - Mun. I)",
+          lat: 41.9015, lng: 12.5018, zone: "Centro",
+          need: "Assistenza sanitaria / Malore",
+          notes: "Possibile falso positivo: soggetto già assistito/accompagnato dal presidio di stazione o non più presente — verificare prima di inviare squadra"
+        },
+        {
+          location: "Piazzale Stazione Tiburtina (Mun. II)",
+          lat: 41.9102, lng: 12.5305, zone: "Centro",
+          need: "Riparo notturno",
+          notes: "Possibile falso positivo: segnalazione sovrapposta a ticket già in carico (TK-104) — evitare invio doppia squadra"
+        }
+      ];
+      const pick = fpSamples[rawReportsCount % fpSamples.length];
+      const newId = "TK-" + (ticketSeq++);
+      rawReportsCount++;
+      reports.unshift({
+        id: newId,
+        citizen: "USR-908 (OTP • +39 328 ••• ••41)",
+        channel: "App PWA",
+        location: pick.location,
+        lat: pick.lat,
+        lng: pick.lng,
+        zone: pick.zone,
+        need: pick.need,
+        urgency: "Alta",
+        notes: pick.notes,
+        status: "pending",
+        tCreated: simNow(),
+        tAssigned: null,
+        tClosed: null,
+        duplicates: 1,
+        isFalsePositiveCandidate: true,
+        unit: "Sala Operativa Sociale"
+      });
+      renderAll();
+      showToast(`Simulato falso positivo ${newId}: puoi chiuderlo come 'Falso positivo / Già assistito' o accorparlo via Clustering per evitare colli di bottiglia.`, "🧪");
+    }
+
+    function resolveFalsePositiveInTriage(id) {
+      const idx = reports.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        reports.splice(idx, 1);
+        falsePositivesIntercepted++;
+        renderAll();
+        showToast(`Falso positivo ${id} intercettato e chiuso in centrale SOS (0 uscite a vuoto delle squadre).`, "🛡️");
+      }
     }
 
     function runDeduplication() {
@@ -1041,7 +1312,7 @@
       renderAll();
       showToast(
         merged > 0
-          ? `Clustering completato: ${merged} duplicato/i accorpato/i sullo stesso punto urbano.`
+          ? `Clustering completato: ${merged} duplicato/i o falso/i positivo/i accorpato/i sullo stesso punto urbano.`
           : "Nessun duplicato attivo da accorpare al momento.",
         "⚡"
       );
@@ -1056,11 +1327,6 @@
         }
         r.status = "assigned";
         r.tAssigned = simNow();
-        const badge = document.getElementById("statusBadge-" + id);
-        if (badge) {
-          badge.className = "px-2.5 py-1 rounded-full bg-blue-600 text-white font-bold text-[10px]";
-          badge.textContent = "Assegnato a " + r.unit;
-        }
         renderAll();
         showToast(`Ticket ${id} validato e assegnato a ${r.unit}.`, "🚑");
       }
@@ -1094,17 +1360,11 @@
       if (r) {
         r.status = outcome;
         r.tClosed = simNow();
-        const badge = document.getElementById("statusBadge-" + id);
-        if (badge) {
-          badge.className = "px-2.5 py-1 rounded-full bg-emerald-600 text-white font-bold text-[10px]";
-          badge.textContent = "Chiuso: " + OUTCOME_LABEL[outcome];
-        }
         renderAll();
-        showToast(`Ticket ${id} chiuso sul campo. KPI aggiornati in tempo reale.`, "📊");
+        showToast(`Ticket ${id} chiuso sul campo (${OUTCOME_LABEL[outcome]}). KPI aggiornati in tempo reale.`, "📊");
       }
     }
 
-    // Navigation & RBAC
     function switchTab(tabNum) {
       [1, 2, 3].forEach(n => {
         document.getElementById('view' + n).classList.toggle('hidden', n !== tabNum);
@@ -1139,7 +1399,6 @@
       }
     }
 
-    // Render Back-office, Field Tickets & KPIs
     function renderAll() {
       const pending = reports.filter(r => r.status === 'pending');
       const active = reports.filter(r => r.status === 'assigned');
@@ -1148,8 +1407,13 @@
 
       document.getElementById('badgePending').textContent = pending.length;
       document.getElementById('badgeActive').textContent = active.length;
+      const fpCounterEl = document.getElementById('triageFpCounter');
+      if (fpCounterEl) fpCounterEl.textContent = falsePositivesIntercepted;
+      const unitShieldEl = document.getElementById('unitShieldBadge');
+      if (unitShieldEl) {
+        unitShieldEl.textContent = `🛡️ Filtro Triage Anti-Collo di Bottiglia: ${falsePositivesIntercepted} ${falsePositivesIntercepted === 1 ? 'falso positivo intercettato' : 'falsi positivi intercettati'} in centrale (0 uscite a vuoto)`;
+      }
 
-      // Render Triage List
       const triageDiv = document.getElementById('triageList');
       const filteredReports = sortTickets(reports).filter(r => {
         if (currentTriageFilter === "pending") return r.status === "pending";
@@ -1159,24 +1423,24 @@
       const availableUnits = [
         "Unità Strada CRI Roma",
         "Protezione Civile + 118",
-        "Sala Operativa Sociale",
         "Comunità di Sant'Egidio",
-        "Caritas Diocesana Roma"
+        "Caritas Roma"
       ];
       triageDiv.innerHTML = filteredReports.length ? filteredReports.map(r => `
-        <div class="p-4 rounded-xl border ${r.status === 'pending' ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-slate-50'} flex flex-wrap items-center justify-between gap-3">
+        <div class="p-4 rounded-xl border ${r.isFalsePositiveCandidate && r.status === 'pending' ? 'border-rose-300 bg-rose-50/50' : r.status === 'pending' ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-slate-50'} flex flex-wrap items-center justify-between gap-3">
           <div class="flex-1 min-w-[240px]">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-extrabold text-xs text-[#1B365D]">${r.id}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.channel === 'Numero Verde SOS' ? 'bg-slate-200 text-slate-800' : 'bg-blue-100 text-blue-800'}">${r.channel || 'App PWA'}</span>
               <span class="text-xs font-bold text-slate-900">${r.location}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.urgency === 'Alta' ? 'bg-rose-100 text-rose-800' : r.urgency === 'Media' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">Urgenza ${r.urgency}</span>
+              ${r.isFalsePositiveCandidate ? `<span class="text-[10px] font-extrabold bg-rose-600 text-white px-2 py-0.5 rounded-full">⚠️ Verifica Falso Positivo</span>` : ''}
               ${r.duplicates > 1 ? `<span class="text-[10px] font-extrabold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">Cluster: ${r.duplicates} segnalazioni accorpate</span>` : ''}
             </div>
             <p class="text-xs text-slate-600 mt-1">
-              Bisogno: <strong>${r.need}</strong> • Segnalante: ${r.citizen}
+              Bisogno: <strong>${r.need}</strong> • Segnalante (GDPR): ${r.citizen}
             </p>
-            ${r.notes ? `<p class="text-[11px] text-slate-500 italic mt-0.5">📝 Note: "${r.notes}"</p>` : ''}
+            ${r.notes ? `<p class="text-[11px] ${r.isFalsePositiveCandidate ? 'text-rose-800 font-semibold' : 'text-slate-500 italic'} mt-0.5">📝 Note: "${r.notes}"</p>` : ''}
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${r.status === 'pending'
@@ -1184,6 +1448,9 @@
                   ${availableUnits.map(u => `<option value="${u}" ${u === r.unit ? 'selected' : ''}>${u}</option>`).join('')}
                 </select>
                 <button onclick="validateTicket('${r.id}')" class="px-3.5 py-2 rounded-lg bg-[#1B365D] hover:bg-blue-900 text-white text-xs font-bold transition">Valida e Assegna →</button>
+                ${r.isFalsePositiveCandidate
+                  ? `<button onclick="resolveFalsePositiveInTriage('${r.id}')" class="px-3 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition" title="Chiude il falso positivo in centrale senza impegnare unità mobili">Falso positivo / Già assistito</button>`
+                  : ''}
                 <button onclick="discardTicket('${r.id}')" class="px-3 py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition" title="Filtra segnalazione impropria o non umanitaria">Scarta</button>`
               : `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">✓ ${r.status === 'assigned' ? 'In carico a ' + r.unit : 'Intervento chiuso'}</span>`
             }
@@ -1191,7 +1458,6 @@
         </div>
       `).join('') : `<p class="text-xs text-slate-500 text-center py-6">Nessuna segnalazione presente in questo filtro.</p>`;
 
-      // Render Field List (ordinata per urgenza e vicinanza alla base)
       const fieldDiv = document.getElementById('fieldTicketsList');
       fieldDiv.innerHTML = sortTickets(validatedAll).map(r => {
         const open = r.status === 'assigned';
@@ -1222,12 +1488,11 @@
         </div>`;
       }).join('');
 
-      // KPI calcolati da stati e timestamp
       const avg = arr => arr.reduce((x, y) => x + y, 0) / arr.length;
       const contact = reports.filter(r => ['closed_helped', 'closed_goods', 'closed_refused'].includes(r.status) && r.tCreated && r.tClosed);
       const tmr = contact.length ? minutes(avg(contact.map(r => r.tClosed - r.tCreated))) : null;
       const tca = validatedAll.length ? Math.round(closedHelped.length / validatedAll.length * 100) : null;
-      const rawTotal = reports.reduce((sum, r) => sum + (r.duplicates || 1), 0);
+      const rawTotal = reports.reduce((sum, r) => sum + (r.duplicates || 1), 0) + falsePositivesIntercepted;
       const idd = reports.length ? Math.max(0, Math.round((1 - reports.length / rawTotal) * 100)) : 0;
       const extraHub = validatedAll.filter(isExtraHub).length;
       const ice = validatedAll.length ? Math.round(extraHub / validatedAll.length * 100) : null;
@@ -1248,7 +1513,6 @@
       document.getElementById('kpiRifSub').textContent = closedAll.length ? `${refused} rifiuti su ${closedAll.length} ticket chiusi` : 'Nessun ticket chiuso ancora';
       document.getElementById('kpiTtt').textContent = mins(tmt);
 
-      // Grafico interventi per fascia di distanza dagli hub
       const bands = [
         { label: 'Entro 2 km', cls: 'bg-slate-400', test: km => km <= 2 },
         { label: '2–5 km', cls: 'bg-blue-500', test: km => km > 2 && km <= 5 },
@@ -1281,10 +1545,21 @@
           .bindTooltip(`Hub di presidio: ${h.name} (raggio ${HUB_RADIUS_KM} km)`).addTo(markersLayer);
       });
       const showPending = currentRole !== 'unit' && showPendingOnMap;
-      reports.forEach(r => {
+      // Ticket nello stesso punto: li distanzio in cerchio (~100 m) così non si coprono a vicenda
+      const visible = reports.filter(r => r.status !== 'pending' || showPending);
+      const groups = {};
+      visible.forEach(r => { const k = r.lat.toFixed(4) + ',' + r.lng.toFixed(4); (groups[k] = groups[k] || []).push(r); });
+      const pos = new Map();
+      Object.values(groups).forEach(g => g.forEach((r, i) => {
+        if (g.length === 1) { pos.set(r.id, [r.lat, r.lng]); return; }
+        const ang = 2 * Math.PI * i / g.length, d = 0.0009;
+        pos.set(r.id, [r.lat + d * Math.sin(ang), r.lng + d * Math.cos(ang) / Math.cos(r.lat * Math.PI / 180)]);
+      }));
+      // Ordine di disegno: da validare in basso, chiusi, poi in corso in primo piano
+      const layer = r => r.status === 'pending' ? 0 : r.status === 'assigned' ? 2 : 1;
+      [...visible].sort((a, b) => layer(a) - layer(b)).forEach(r => {
         let opts, stato;
         if (r.status === 'pending') {
-          if (!showPending) return;
           opts = { radius: 9, fillColor: URG_COLOR[r.urgency], fillOpacity: 0.45, color: '#475569', weight: 2, dashArray: '3 3' };
           stato = 'Da validare (triage)';
         } else if (r.status === 'assigned') {
@@ -1294,13 +1569,18 @@
           opts = { radius: 8, fillColor: '#ffffff', fillOpacity: 1, color: GOOD_OUTCOMES.includes(r.status) ? '#059669' : '#64748b', weight: 4 };
           stato = 'Chiuso · ' + OUTCOME_LABEL[r.status];
         }
-        L.circleMarker([r.lat, r.lng], opts)
+        L.circleMarker(pos.get(r.id), opts)
           .bindPopup(`<strong>${r.id} - ${r.location}</strong><br/>Stato: ${stato}<br/>Urgenza: ${r.urgency}<br/>Bisogno: ${r.need}<br/>Squadra: ${r.unit}<br/>Hub più vicino: ${hubInfo(r).name} (${hubInfo(r).km.toFixed(1)} km)`)
           .addTo(markersLayer);
       });
     }
 
     renderAll();
+  </script>
+  <script>
+    // Altezza reale dell'header, usata per centrare il telefono nell'area visibile
+    function setHdr() { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
+    setHdr(); window.addEventListener('resize', setHdr); window.addEventListener('load', setHdr);
   </script>
 </body>
 </html>
